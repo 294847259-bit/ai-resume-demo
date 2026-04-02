@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>校园 AI 简历精修系统</title>
+
+<style>
+body {
+    font-family: "Microsoft YaHei", sans-serif;
+    background-color: #f4f6f8;
+    text-align: center;
+    padding-top: 60px;
+}
+.box {
+    background: white;
+    width: 440px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+h2 { color: #2c7be5; }
+input, textarea {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+}
+button {
+    margin-top: 20px;
+    padding: 12px 24px;
+    background: #2c7be5;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.dialog {
+    margin-top: 20px;
+    background: #f1f4f8;
+    padding: 15px;
+    border-radius: 8px;
+    display: none;
+}
+.progress {
+    height: 10px;
+    background: #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+.bar {
+    height: 10px;
+    width: 0%;
+    background: #2c7be5;
+}
+.red {
+    color: #e5533d;
+    font-weight: bold;
+}
+.link {
+    margin-top: 10px;
+    font-size: 14px;
+    word-break: break-all;
+    background: #fff;
+    padding: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>校园 AI 简历精修系统</h2>
+
+    <input type="file">
+    <textarea rows="4" placeholder="目标岗位 / 要求"></textarea>
+
+    <button onclick="start()">开始精修</button>
+
+    <div class="dialog" id="dialog">
+        <div id="result"></div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <p class="red" id="countText"></p>
+        <div class="link" id="shareLink"></div>
+        <button onclick="copyLink()">复制邀请链接</button>
+    </div>
+</div>
+
+<script>
+let inviteId = localStorage.getItem("inviteId") || Math.random().toString(36).slice(2);
+localStorage.setItem("inviteId", inviteId);
+
+let invited = Number(localStorage.getItem("invited")) || 0;
+
+// 检测是否通过邀请链接访问
+const params = new URLSearchParams(window.location.search);
+const from = params.get("from");
+
+if (from) {
+    alert("🎉 你正在帮助同学解锁 AI 简历精修报告！");
+}
+
+function start() {
+    document.getElementById("dialog").style.display = "block";
+    document.getElementById("result").innerHTML =
+        "📊 初步评估完成：<br>" +
+        "✅ 基础信息完整<br>" +
+        "⚠️ 项目描述偏流水账<br>" +
+        "❌ 缺少量化成果<br><br>" +
+        "<b>当前匹配度：67 分</b><br><br>" +
+        "<span class='red'>🔓 邀请 3 位同学访问即可解锁完整报告</span>";
+
+    update();
+}
+
+function update() {
+    document.getElementById("bar").style.width = (invited / 3 * 100) + "%";
+    document.getElementById("countText").innerText = "已邀请 " + invited + " / 3 人";
+
+    const link = location.origin + location.pathname + "?from=" + inviteId;
+    document.getElementById("shareLink").innerText = link;
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(document.getElementById("shareLink").innerText);
+    invited++;
+    localStorage.setItem("invited", invited);
+    update();
+
+    if (invited >= 3) {
+        alert("✅ 解锁成功！完整 AI 精修报告已生成（教学演示版）");
+    }
+}
+</script>
+
+</body>
+</html>
+
